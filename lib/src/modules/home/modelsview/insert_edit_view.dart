@@ -86,7 +86,7 @@ class _InsertEditViewPageState extends State<InsertEditViewPage> {
 
               /// Tabela principal
               Table(
-                border: TableBorder.all(),
+                border: TableBorder.all(color: const Color(0xFFDCE8E3)),
                 defaultVerticalAlignment: TableCellVerticalAlignment.middle,
                 children:
                     <TableRow>[
@@ -140,9 +140,13 @@ class _InsertEditViewPageState extends State<InsertEditViewPage> {
 
   Widget _tableHeader(String text) {
     return Container(
-      color: Colors.green,
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Text(text, textAlign: TextAlign.center),
+      color: const Color(0xFFE8F3EF),
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontWeight: FontWeight.w600),
+      ),
     );
   }
 
@@ -152,7 +156,7 @@ class _InsertEditViewPageState extends State<InsertEditViewPage> {
 
   Widget _tableCell(String text) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
       child: Text(text, textAlign: TextAlign.center),
     );
   }
@@ -216,7 +220,7 @@ ${posto.coordenador2}
           TextFormField(
             initialValue: _assistido.nomeDoador,
             decoration: const InputDecoration(
-              border: UnderlineInputBorder(),
+              border: OutlineInputBorder(),
               icon: Icon(Icons.person),
               labelText: 'Informe o nome do Doador',
             ),
@@ -238,7 +242,7 @@ ${posto.coordenador2}
           TextFormField(
             initialValue: _assistido.telDoador,
             decoration: const InputDecoration(
-              border: UnderlineInputBorder(),
+              border: OutlineInputBorder(),
               icon: Icon(Icons.phone),
               labelText: 'Telefone do Doador',
             ),
@@ -263,7 +267,7 @@ ${posto.coordenador2}
           TextFormField(
             initialValue: _assistido.endDoador,
             decoration: const InputDecoration(
-              border: UnderlineInputBorder(),
+              border: OutlineInputBorder(),
               icon: Icon(Icons.place),
               labelText: 'Endereço do Doador',
             ),
@@ -281,8 +285,10 @@ ${posto.coordenador2}
 
           const SizedBox(height: 24),
 
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
+          Wrap(
+            alignment: WrapAlignment.end,
+            spacing: 10,
+            runSpacing: 10,
             children: [
               ElevatedButton(
                 onPressed: _assistido.nomeDoador.isNotEmpty

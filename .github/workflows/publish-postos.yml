@@ -1,0 +1,44 @@
+name: Publish post information
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - web/postos.txt
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gh-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read source file
+        uses: actions/checkout@v4
+        with:
+          path: source
+
+      - name: Read published site
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: published
+
+      - name: Update text file without rebuilding Flutter
+        run: |
+          cp source/web/postos.txt published/postos.txt
+          cd published
+          git add postos.txt
+          if git diff --cached --quiet; then
+            echo "No changes to publish"
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'Update post information'
+          git push origin HEAD:gh-pages

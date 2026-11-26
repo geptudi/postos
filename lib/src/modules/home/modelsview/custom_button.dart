@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 
 import '../../../models/styles.dart';
 
-
-
 class CustomButton extends StatelessWidget {
   final String title;
   final Color? color;
@@ -23,37 +21,46 @@ class CustomButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
-          valueListenable: groupValue,
-          builder: (context, groupValueNotifier, _) => Padding(
-        padding: const EdgeInsets.all(5),
-        child: ElevatedButton(
-          style: ButtonStyle(
-            backgroundColor: value == groupValueNotifier
-                ? WidgetStateProperty.all<Color>(color ??headerColor/* Colors.black54*/)
-                : WidgetStateProperty.all<Color>(Colors.white),
-            elevation: WidgetStateProperty.all(8),
-            shape: WidgetStateProperty.all<RoundedRectangleBorder>(
-              RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(18.0),
-                side: BorderSide(width: 0.2, color: color ?? headerColor/*Colors.black54*/),
-              ),
-            ),
+    valueListenable: groupValue,
+    builder: (context, groupValueNotifier, _) => Padding(
+      padding: const EdgeInsets.all(6),
+      child: OutlinedButton(
+        style: OutlinedButton.styleFrom(
+          backgroundColor: value == groupValueNotifier
+              ? const Color(0xFFE8F3EF)
+              : Colors.white,
+          foregroundColor: const Color(0xFF173D38),
+          side: BorderSide(
+            color: value == groupValueNotifier
+                ? (color ?? headerColor)
+                : const Color(0xFFDCE8E3),
+            width: value == groupValueNotifier ? 2 : 1,
           ),
-          child: Text(
-            title,
-            style: TextStyle(
-              fontSize: 18,
-              color: value == groupValueNotifier ? Colors.white : Colors.black87,
-            ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
           ),
-          onPressed: () {
-            if(groupValue.value == value) {
-              groupValue.value = "";
-            } else {
-              groupValue.value = value;
-            }
-            if(onChanged != null) onChanged!(groupValue.value);
-          },
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
         ),
-      ),);
+        child: Row(
+          children: [
+            Icon(
+              value == groupValueNotifier
+                  ? Icons.check_circle
+                  : Icons.radio_button_unchecked,
+            ),
+            const SizedBox(width: 12),
+            Expanded(child: Text(title, style: const TextStyle(fontSize: 16))),
+          ],
+        ),
+        onPressed: () {
+          if (groupValue.value == value) {
+            groupValue.value = "";
+          } else {
+            groupValue.value = value;
+          }
+          if (onChanged != null) onChanged!(groupValue.value);
+        },
+      ),
+    ),
+  );
 }

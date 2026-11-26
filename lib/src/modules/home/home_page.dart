@@ -4,7 +4,6 @@ import 'package:flutter_modular/flutter_modular.dart';
 import 'package:intl/intl.dart';
 import '../../models/styles.dart';
 import 'home_controller.dart';
-import 'package:badges/badges.dart' as bg;
 import 'models/doador_assistido_model.dart';
 import 'modelsview/template_page.dart';
 
@@ -26,12 +25,15 @@ class _HomePageState extends State<HomePage> {
   Future<bool> init() async {
     _controller.doadorCount.value = 0;
     final response1 = await _controller.assistidosStoreList.getDatas(
-        planilha: _controller.activeTagButtom.value,
-        table: "BDados",
-        columnFilter: 'Condição',
-        valueFilter: 'ATIVO');
-    final response2 = await _controller.assistidosStoreList
-        .getDatas(planilha: _controller.activeTagButtom.value, table: "Doador");
+      planilha: _controller.activeTagButtom.value,
+      table: "BDados",
+      columnFilter: 'Condição',
+      valueFilter: 'ATIVO',
+    );
+    final response2 = await _controller.assistidosStoreList.getDatas(
+      planilha: _controller.activeTagButtom.value,
+      table: "Doador",
+    );
     if (response1 != null &&
         response1.isNotEmpty &&
         response2 != null &&
@@ -40,10 +42,11 @@ class _HomePageState extends State<HomePage> {
         assistidoList.add(
           DoadorAssistido.fromList(
             response1[index],
-            value2: response2[response1[index][0]-1],
+            value2: response2[response1[index][0] - 1],
           ),
         );
-        if (((response2[response1[index][0]-1][1] ?? "") as String).isNotEmpty) {
+        if (((response2[response1[index][0] - 1][1] ?? "") as String)
+            .isNotEmpty) {
           _controller.doadorCount.value++;
         }
       }
@@ -57,63 +60,87 @@ class _HomePageState extends State<HomePage> {
       future: init(),
       builder: (BuildContext context, AsyncSnapshot<bool> initValue) =>
           TemplatePage(
-        hasProx: null,
-        isLeading: true,
-        answerLenght: 1,
-        header: bg.Badge(
-          badgeStyle: const bg.BadgeStyle(badgeColor: Colors.red),
-          position: bg.BadgePosition.topStart(top: 0, start: 0),
-          badgeContent: ValueListenableBuilder(
-            valueListenable: _controller.doadorCount,
-            builder: (BuildContext context, int count, _) => Text(
-              '${assistidoList.length - count}',
-              style: const TextStyle(color: Colors.white, fontSize: 10.0),
+            hasProx: null,
+            isLeading: true,
+            answerLenght: 1,
+            header: Text(
+              'Famílias • ${_controller.activeTagButtom.value}',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+              ),
             ),
-          ),
-          child: Text(
-            'Cestas Natalinas do Posto ${_controller.activeTagButtom.value}',
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 26,
-              height: 1.5,
-              color: Colors.white,
-              shadows: <Shadow>[
-                Shadow(
-                  offset: Offset(2.0, 2.0),
-                  blurRadius: 1.0,
-                  color: Color.fromARGB(255, 0, 0, 0),
-                ),
-              ],
-            ),
-          ),
-        ),
-        itens: (HomeController controller,
-                GlobalKey<FormFieldState<List<ValueNotifier<String>>>> state) =>
-            initValue.data == true
-                ? assistidoList
-                    .map<Widget>(
-                      (pessoa) => Column(
-                        children: <Widget>[
-                          StreamBuilder<bool>(
-                              initialData: false,
-                              stream: pessoa.doadorStream,
-                              builder: (BuildContext context,
-                                      AsyncSnapshot<bool> assistidoList) =>
-                                  row(pessoa)),
-                          Container(
-                            height: 1,
-                            color: Styles.linhaProdutoDivisor,
+            itens:
+                (
+                  HomeController controller,
+                  GlobalKey<FormFieldState<List<ValueNotifier<String>>>> state,
+                ) => initValue.data == true
+                ? [
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 24),
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF153F3D),
+                        borderRadius: BorderRadius.circular(22),
+                      ),
+                      child: Wrap(
+                        spacing: 36,
+                        runSpacing: 16,
+                        children: [
+                          _stat('Famílias cadastradas', assistidoList.length),
+                          _stat(
+                            'Aguardando cesta',
+                            assistidoList.length -
+                                _controller.doadorCount.value,
+                          ),
+                          _stat(
+                            'Famílias apoiadas',
+                            _controller.doadorCount.value,
                           ),
                         ],
                       ),
-                    )
-                    .toList()
+                    ),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final twoColumns = constraints.maxWidth >= 720;
+                        final cardWidth = twoColumns
+                            ? (constraints.maxWidth - 14) / 2
+                            : constraints.maxWidth;
+                        return Wrap(
+                          spacing: 14,
+                          runSpacing: 14,
+                          children: assistidoList
+                              .map<Widget>(
+                                (pessoa) => SizedBox(
+                                  width: cardWidth,
+                                  child: StreamBuilder<bool>(
+                                    initialData: false,
+                                    stream: pessoa.doadorStream,
+                                    builder:
+                                        (
+                                          BuildContext context,
+                                          AsyncSnapshot<bool> assistidoList,
+                                        ) => row(pessoa),
+                                  ),
+                                ),
+                              )
+                              .toList(),
+                        );
+                      },
+                    ),
+                  ]
                 : [
-                    const Center(
-                      child: CircularProgressIndicator(),
+                    Center(
+                      child: initValue.hasError
+                          ? const Text(
+                              'Não foi possível carregar as famílias. Tente novamente mais tarde.',
+                            )
+                          : const CircularProgressIndicator(),
                     ),
                   ],
-      ),
+          ),
     );
   }
 
@@ -122,26 +149,45 @@ class _HomePageState extends State<HomePage> {
     super.dispose();
   }
 
+  Widget _stat(String label, int count) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        '$count',
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 32,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+      Text(
+        label,
+        style: const TextStyle(color: Color(0xFFB8DAD0), fontSize: 13),
+      ),
+    ],
+  );
+
   Widget row(DoadorAssistido pessoa) {
-    final aux = ([pessoa.dataNascM1] + pessoa.datasNasc).map(
-      (e) {
-        return e == "" ? 0 : calculateAge(DateFormat('dd/MM/yyyy').parse(e));
-      },
-    ).toList();
+    final aux = ([pessoa.dataNascM1] + pessoa.datasNasc).map((e) {
+      return e == "" ? 0 : calculateAge(DateFormat('dd/MM/yyyy').parse(e));
+    }).toList();
     return Container(
+      margin: EdgeInsets.zero,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        color: pessoa.nomeDoador.isNotEmpty ? Colors.green : null,
+        borderRadius: BorderRadius.circular(18),
+        color: pessoa.nomeDoador.isNotEmpty
+            ? const Color(0xFFEAF5EE)
+            : const Color(0xFFF8FAF9),
+        border: Border.all(
+          color: pessoa.nomeDoador.isNotEmpty
+              ? const Color(0xFFB8DCC4)
+              : const Color(0xFFE1EAE6),
+        ),
       ),
       child: SafeArea(
         top: false,
         bottom: false,
-        minimum: const EdgeInsets.only(
-          left: 16,
-          top: 8,
-          bottom: 8,
-          right: 8,
-        ),
+        minimum: const EdgeInsets.all(18),
         child: Row(
           children: <Widget>[
             Expanded(
@@ -160,7 +206,7 @@ class _HomePageState extends State<HomePage> {
                           Text(
                             pessoa.nomeDoador,
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: Color(0xFF245B4C),
                               fontSize: 15,
                               fontWeight: FontWeight.w300,
                             ),
@@ -175,7 +221,7 @@ class _HomePageState extends State<HomePage> {
                           Text(
                             '${aux.where((e) => e < 12).length} - Crianças\n${aux.where((e) => (e >= 12 && e <= 18)).length} - Adolescente(s) e\n${aux.where((e) => e > 18).length} - Adultos\n',
                             style: Styles.linhaProdutoPrecoDoItem,
-                          )
+                          ),
                         ],
                 ),
               ),
@@ -184,14 +230,12 @@ class _HomePageState extends State<HomePage> {
               padding: EdgeInsets.zero,
               onPressed: () => Modular.to.pushNamed(
                 'insert',
-                arguments: {
-                  "assistido": pessoa,
-                },
+                arguments: {"assistido": pessoa},
               ),
               child: const Icon(
-                Icons.edit,
+                Icons.arrow_forward_ios,
                 size: 30.0,
-                color: Colors.blue,
+                color: Color(0xFF176A60),
                 semanticLabel: 'Edit',
               ),
             ),

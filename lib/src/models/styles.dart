@@ -1,10 +1,13 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-const headerColor =  Color(0xFF9AB2DE);
-final groundColor =  Colors.lightGreen.shade100; //Color(0xFFDDECF4); 
-const borderSideValue =
-    BorderSide(color: headerColor, width: 1.0, style: BorderStyle.solid);
+const headerColor = Color(0xFF176A60);
+const groundColor = Color(0xFFF4F8F6);
+const borderSideValue = BorderSide(
+  color: headerColor,
+  width: 1.0,
+  style: BorderStyle.solid,
+);
 
 abstract class Styles {
   static const TextStyle linhaProdutoNomeDoItem = TextStyle(

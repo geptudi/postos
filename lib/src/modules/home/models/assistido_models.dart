@@ -48,62 +48,78 @@ class Assistido {
   });
 
   Assistido.assistido(Assistido assistido)
-      : ident = assistido.ident,
-        updatedApps = assistido.updatedApps,
-        nomeM1 = assistido.nomeM1,
-        photoName = assistido.photoName,
-        condicao = assistido.condicao,
-        dataNascM1 = assistido.dataNascM1,
-        estadoCivil = assistido.estadoCivil,
-        fone = assistido.fone,
-        rg = assistido.rg,
-        cpf = assistido.cpf,
-        logradouro = assistido.logradouro,
-        endereco = assistido.endereco,
-        numero = assistido.numero,
-        bairro = assistido.bairro,
-        complemento = assistido.complemento,
-        cep = assistido.cep,
-        obs = assistido.obs,
-        chamada = assistido.chamada,
-        parentescos = assistido.parentescos,
-        nomesMoradores = assistido.nomesMoradores,
-        datasNasc = assistido.datasNasc;
+    : ident = assistido.ident,
+      updatedApps = assistido.updatedApps,
+      nomeM1 = assistido.nomeM1,
+      photoName = assistido.photoName,
+      condicao = assistido.condicao,
+      dataNascM1 = assistido.dataNascM1,
+      estadoCivil = assistido.estadoCivil,
+      fone = assistido.fone,
+      rg = assistido.rg,
+      cpf = assistido.cpf,
+      logradouro = assistido.logradouro,
+      endereco = assistido.endereco,
+      numero = assistido.numero,
+      bairro = assistido.bairro,
+      complemento = assistido.complemento,
+      cep = assistido.cep,
+      obs = assistido.obs,
+      chamada = assistido.chamada,
+      parentescos = assistido.parentescos,
+      nomesMoradores = assistido.nomesMoradores,
+      datasNasc = assistido.datasNasc;
 
   factory Assistido.vazio() {
     return Assistido(
-        nomeM1: "Nome", logradouro: "Rua", endereco: "", numero: "0");
+      nomeM1: "Nome",
+      logradouro: "Rua",
+      endereco: "",
+      numero: "0",
+    );
+  }
+
+  static String _normalizarData(String value) {
+    final text = value.trim();
+    final formatter = DateFormat('dd/MM/yyyy');
+    if (text.isEmpty) return formatter.format(DateTime.now());
+
+    if (RegExp(r'^\d{1,3}$').hasMatch(text)) {
+      final age = int.parse(text);
+      return formatter.format(DateTime(DateTime.now().year - age));
+    }
+
+    // Apps Script serializes date cells as UTC ISO strings. Keep the calendar
+    // date from the sheet instead of converting it to the device time zone.
+    final iso = RegExp(r'^(\d{4})-(\d{2})-(\d{2})').firstMatch(text);
+    if (iso != null) {
+      final date = DateTime.tryParse(
+        '${iso.group(1)}-${iso.group(2)}-${iso.group(3)}',
+      );
+      if (date != null) return formatter.format(date);
+    }
+
+    try {
+      return formatter.format(DateFormat('d/M/yyyy').parseStrict(text));
+    } on FormatException {
+      return formatter.format(DateTime.now());
+    }
   }
 
   factory Assistido.fromList(List<dynamic> value) {
-    final int yearNow = DateTime.now().year;
-    final String aux0 =
-        value[5].toString().replaceAll(RegExp(r'[^0-9;\/]'), "");
-    final String tst =
-        value[20].toString().replaceAll(RegExp(r'[^0-9;\/]'), "");
-    final List<String> aux1 = tst.isEmpty
-        ? []
-        : tst.substring(tst.length - 1) == ";" &&
-                tst.substring(tst.length - 2) != ";"
-            ? tst.substring(0, tst.length - 1).split(";")
-            : tst.split(";");
+    final rawDates = value[20].toString().split(';');
+    if (rawDates.last.trim().isEmpty) rawDates.removeLast();
+    final datanasc = rawDates.map(_normalizarData).toList();
 
-    final List<String> datanasc = aux1.map((e) {
-      return e.isEmpty
-          ? DateFormat('dd/MM/yyyy').format(DateTime.now())
-          : e.length <= 3
-              ? DateFormat('dd/MM/yyyy')
-                  .format(DateTime(yearNow - int.parse(e)))
-              : e;
-    }).toList();
-
-    final String morad = value[19].toString();
-    final List<String> moradores = morad.isEmpty
-        ? []
-        : morad.substring(morad.length - 1) == ";" &&
-                tst.substring(tst.length - 2) != ";"
-            ? morad.substring(0, morad.length - 1).split(";")
-            : morad.split(";");
+    final moradores = value[19]
+        .toString()
+        .split(';')
+        .map((item) => item.trim())
+        .where((item) => item.isNotEmpty)
+        .toList();
+    while (datanasc.length < moradores.length) {
+      datanasc.add(_normalizarData(''));
+    }
 
     return Assistido(
       ident: value[0] as int,
@@ -111,12 +127,7 @@ class Assistido {
       photoName: value[2].toString(),
       nomeM1: value[3].toString(),
       condicao: value[4].toString(),
-      dataNascM1: aux0.isEmpty
-          ? DateFormat('dd/MM/yyyy').format(DateTime.now())
-          : aux0.length <= 3
-              ? DateFormat('dd/MM/yyyy')
-                  .format(DateTime(yearNow - int.parse(aux0)))
-              : aux0,
+      dataNascM1: _normalizarData(value[5].toString()),
       estadoCivil: value[6].toString(),
       fone: value[7].toString(),
       rg: value[8].toString(),
@@ -225,7 +236,7 @@ class Assistido {
       chamada,
       parentescos,
       nomesMoradores,
-      datasNasc
+      datasNasc,
     ];
   }
 

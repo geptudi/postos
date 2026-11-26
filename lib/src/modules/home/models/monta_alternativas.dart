@@ -13,7 +13,7 @@ class MontaAlternativas extends StatelessWidget {
     required this.builder,
     this.childList,
   });
-/*
+  /*
   @override
   Widget build(BuildContext context) {
     return GridView.builder(
@@ -28,17 +28,23 @@ class MontaAlternativas extends StatelessWidget {
 */
   @override
   Widget build(BuildContext context) {
-    List<Widget> widgetListRow = List.generate(length, (index) => builder(index)) +
-          (childList != null ? childList! : []);
-    widgetListRow = widgetListRow
-        .slices(optionsColumnsSize ?? 1)
-        .map<Widget>(
-          (e) => Row(children: e),
-        )
-        .toList();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: (widgetListRow),
+    List<Widget> widgetListRow =
+        List.generate(length, (index) => builder(index)) +
+        (childList != null ? childList! : []);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth < 650
+            ? 1
+            : (optionsColumnsSize ?? 1);
+        final rows = widgetListRow
+            .slices(columns)
+            .map<Widget>((items) => Row(children: items))
+            .toList();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: rows,
+        );
+      },
     );
   }
 }

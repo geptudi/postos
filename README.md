@@ -1,16 +1,28 @@
-# postos1
+# Cestas de Natal — postos
 
-A new Flutter project.
+Aplicativo Flutter publicado no GitHub Pages.
 
-## Getting Started
+## Atualizar os dados dos postos
 
-This project is a starting point for a Flutter application.
+Edite [`web/postos.txt`](web/postos.txt) na branch `main`. Cada bloco entre
+colchetes representa um posto. Altere apenas os valores depois de `=`:
 
-A few resources to get you started if this is your first Flutter project:
+```text
+[Nome do posto]
+endereco = Rua e número
+bairro = Nome do bairro
+coordenador1 = Nome - telefone
+coordenador2 = Outro nome - telefone
+entrega = Dia, horário e instruções para entrega
+```
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+`coordenador2` pode ficar vazio. Os outros campos são obrigatórios. Mantenha o
+nome do posto entre colchetes igual ao nome exibido no aplicativo.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Ao salvar a alteração na branch `main`, o workflow `Publish post information`
+copia somente `postos.txt` para a branch `gh-pages`. O Flutter não é recompilado.
+Quem já está com a página aberta precisa recarregá-la para ver os novos dados.
+
+Na primeira publicação da versão do aplicativo que lê o arquivo de texto,
+execute uma vez o workflow `Deploy Flutter Web (WASM)`. Depois disso, atualizações
+apenas em `web/postos.txt` usam o workflow de publicação rápida.
