@@ -33,6 +33,41 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
+  <script>
+    // Workaround Flutter web (Android): se o teclado fecha enquanto o campo
+    // ainda está em edição, o engine mantém o tamanho "encolhido" da tela e
+    // sobra um espaço branco onde estava o teclado. Quando a área visível volta
+    // a crescer, tiramos o foco do campo e forçamos um novo cálculo de tamanho.
+    (function () {
+      var vv = window.visualViewport;
+      if (!vv || !/Android/i.test(navigator.userAgent)) return;
+      var lastHeight = vv.height;
+      var timer = null;
+      function activeInput() {
+        var el = document.activeElement;
+        while (el && el.shadowRoot && el.shadowRoot.activeElement) {
+          el = el.shadowRoot.activeElement;
+        }
+        return el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') ? el : null;
+      }
+      vv.addEventListener('resize', function (e) {
+        if (e.__keyboardFix) return;
+        var grew = vv.height - lastHeight > 100;
+        lastHeight = vv.height;
+        if (!grew) return;
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          var el = activeInput();
+          if (el) el.blur();
+          setTimeout(function () {
+            var ev = new Event('resize');
+            ev.__keyboardFix = true;
+            vv.dispatchEvent(ev);
+          }, 300);
+        }, 100);
+      });
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

@@ -20,6 +20,7 @@ class InsertEditViewPage extends StatefulWidget {
 class _InsertEditViewPageState extends State<InsertEditViewPage> {
   final _assistido = DoadorAssistido.vazio();
   final _formKey = GlobalKey<FormState>();
+  bool _salvando = false;
 
   late final HomeController controller;
 
@@ -126,7 +127,7 @@ class _InsertEditViewPageState extends State<InsertEditViewPage> {
 
               Form(
                 key: _formKey,
-                autovalidateMode: AutovalidateMode.always,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
                 child: _buildFormularioDoador(),
               ),
             ];
@@ -301,16 +302,61 @@ ${posto.coordenador2}
               ),
               const SizedBox(width: 10),
               ElevatedButton(
-                onPressed: _formKey.currentState?.validate() ?? false
-                    ? () async {
-                        await save();
-                        controller.doadorCount.value++;
-                        Modular.to.pop();
-                      }
-                    : null,
-                child: const Text("Salvar Alterações"),
+                onPressed: _salvando ? null : _onSalvar,
+                child: _salvando
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Text("Salvar Alterações"),
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _onSalvar() async {
+    // Fecha o teclado antes de qualquer coisa.
+    FocusManager.instance.primaryFocus?.unfocus();
+
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      await _mostraMensagem(
+        "Dados incompletos",
+        "Verifique os campos destacados em vermelho antes de salvar.",
+      );
+      return;
+    }
+
+    setState(() => _salvando = true);
+    try {
+      await save();
+      controller.doadorCount.value++;
+      if (!mounted) return;
+      Modular.to.pop();
+    } catch (e) {
+      debugPrint("InsertEditViewPage - save - $e");
+      if (!mounted) return;
+      setState(() => _salvando = false);
+      await _mostraMensagem(
+        "Não foi possível salvar",
+        "Verifique sua conexão com a internet e tente novamente.\n\nDetalhe: $e",
+      );
+    }
+  }
+
+  Future<void> _mostraMensagem(String titulo, String texto) {
+    return showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(titulo),
+        content: Text(texto),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text("OK"),
           ),
         ],
       ),

@@ -28,7 +28,8 @@ class AssistidoRemoteStorageRepository
       required String type,
       dynamic p1,
       dynamic p2,
-      dynamic p3}) async {
+      dynamic p3,
+      bool throwOnError = false}) async {
     var response = await provider?.get(
       '$baseUrl/macros/s/AKfycbzgC_7Urcee0cSx8uVB2VJ7yk2cwusa1PTWwcNUOZYEcitFHH2gCP-g29lDg4PyuB3B/exec',
       queryParameters: {
@@ -53,7 +54,12 @@ class AssistidoRemoteStorageRepository
       } else {
         debugPrint(
             "AssistidoRemoteStorageRepository - sendUrl - ${response?.data["status"]}");
+        if (throwOnError) {
+          throw Exception("Resposta da planilha: ${response?.data["status"]}");
+        }
       }
+    } else if (throwOnError) {
+      throw Exception("A planilha não respondeu.");
     }
     return null;
   }
@@ -168,7 +174,7 @@ class AssistidoRemoteStorageRepository
   @override
   Future<String?> setItens(String rowsId, String columnId, List<dynamic> data,
       {String? planilha, String table = "BDados"}) async {
-    final String? response = await sendGet(
+    final dynamic response = await sendGet(
       planilha: planilha,
       table: table,
       func: 'set',
@@ -176,8 +182,9 @@ class AssistidoRemoteStorageRepository
       p1: rowsId,
       p2: columnId,
       p3: data,
+      throwOnError: true,
     );
-    return response;
+    return response?.toString();
   }
 
   @override
